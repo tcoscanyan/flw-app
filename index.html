@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https://wsrv.nl https://upload.wikimedia.org; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self';">
+
+  <title>Frank Lloyd Wright — Buildings</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e1a17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FLW" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f2ece4;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header p {
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #8c7a6b;
+      margin-bottom: 0.4rem;
+    }
+
+    header h1 {
+      font-family: Georgia, "Palatino Linotype", Palatino, serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      color: #1e1a17;
+      font-weight: 700;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+      max-width: 760px;
+      width: 100%;
+      overflow: hidden;
+      animation: fadeSlideIn 0.45s ease both;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+
+    .card-image-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #d4c8bc;
+      overflow: hidden;
+    }
+
+    .card-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.35s ease;
+    }
+
+    .card-image-wrap img.loading { opacity: 0; }
+
+    .img-fallback {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #c9bcaf 0%, #a89080 100%);
+      font-family: Georgia, serif;
+      font-size: 1.2rem;
+      color: #fff;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .card-image-wrap.failed .img-fallback { display: flex; }
+    .card-image-wrap.failed img { opacity: 0; }
+
+    .card-body {
+      padding: 1.8rem 2rem 2rem;
+    }
+
+    .building-name {
+      font-family: Georgia, "Palatino Linotype", Palatino, serif;
+      font-size: clamp(1.35rem, 3vw, 1.9rem);
+      color: #1e1a17;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 1.2rem;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .meta-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #a08878;
+      font-weight: 600;
+    }
+
+    .meta-value {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #2c2420;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #ede5dc;
+      margin-bottom: 1.4rem;
+    }
+
+    .description {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: #4a3f38;
+    }
+
+    .btn-wrap {
+      padding: 0 2rem 2rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.9rem 1.5rem;
+      background: #1e1a17;
+      color: #f2ece4;
+      border: none;
+      border-radius: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      background: #3b2f26;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    footer {
+      margin-top: 1.5rem;
+      font-size: 0.72rem;
+      color: #b0a090;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .card-body { padding: 1.4rem 1.25rem 1.5rem; }
+      .btn-wrap { padding: 0 1.25rem 1.5rem; }
+      .meta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <p>Architecture Spotlight</p>
+  <h1>Frank Lloyd Wright</h1>
+</header>
+
+<div class="card" id="card">
+  <div class="card-image-wrap" id="imgWrap">
+    <img id="buildingImg" alt="" class="loading" referrerpolicy="no-referrer" />
+    <div class="img-fallback" id="fallback"></div>
+  </div>
+  <div class="card-body" aria-live="polite" aria-atomic="true">
+    <h2 class="building-name" id="buildingName"></h2>
+    <div class="meta-grid">
+      <div class="meta-item">
+        <span class="meta-label">Location</span>
+        <span class="meta-value" id="metaLocation"></span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Year Completed</span>
+        <span class="meta-value" id="metaYear"></span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Architectural Style</span>
+        <span class="meta-value" id="metaStyle"></span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Current Status</span>
+        <span class="meta-value" id="metaStatus"></span>
+      </div>
+    </div>
+    <hr />
+    <p class="description" id="description"></p>
+  </div>
+  <div class="btn-wrap">
+    <button id="shuffleBtn">Discover Another Building</button>
+  </div>
+</div>
+
+<footer>Images courtesy Wikimedia Commons &nbsp;·&nbsp; Public domain</footer>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+
+  const buildings = [
+    {
+      name: "Fallingwater",
+      location: "Mill Run, Pennsylvania",
+      year: "1939",
+      style: "Organic Architecture",
+      status: "Museum (open to public)",
+      imageUrl: "https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Fallingwater3.jpg/800px-Fallingwater3.jpg",
+      description: "Fallingwater is widely considered Wright's masterpiece and one of the greatest works of architecture of the 20th century. Commissioned by Pittsburgh department store magnate Edgar J. Kaufmann Sr. as a weekend retreat, the house is built directly over a waterfall on Bear Run — a bold gesture that Wright insisted upon despite the client's preference for a view of the falls rather than integration with them. Its cantilevered terraces of reinforced concrete, local sandstone walls, and seamless dialogue between interior and exterior define Wright's organic philosophy at its peak. The house was donated to the Western Pennsylvania Conservancy in 1963 and welcomes over 170,000 visitors annually."
+    },
+    {
+      name: "Solomon R. Guggenheim Museum",
+      location: "New York City, New York",
+      year: "1959",
+      style: "Organic / Modernist",
+      status: "Active museum",
+      imageUrl: "https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Solomon_R._Guggenheim_Museum_%2848059131351%29.jpg/800px-Solomon_R._Guggenheim_Museum_%2848059131351%29.jpg",
+      description: "The Guggenheim Museum on Fifth Avenue stands as Wright's only major building in New York City and one of the most recognizable structures in the world. The design consumed sixteen years of development and required more than 700 drawings before construction began in 1956. Its continuous spiral ramp, encased in an inverted-cone shell of creamy concrete, was radically unlike any museum that had come before, presenting art in an unbroken flow rather than discrete galleries. Completed just months before Wright's death in April 1959, the building was designated a New York City Landmark in 1990 and a National Historic Landmark in 2008."
+    },
+    {
+      name: "Frederick C. Robie House",
+      location: "Chicago, Illinois",
+      year: "1910",
+      style: "Prairie Style",
+      status: "National Historic Landmark",
+      imageUrl: "https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/1/19/Frederick_C._Robie_House.JPG/800px-Frederick_C._Robie_House.JPG",
+      description: "The Robie House is the defining statement of Wright's Prairie Style and among the most influential private residences ever built. Designed for bicycle manufacturer Frederick C. Robie, the house features dramatically cantilevered rooflines extending up to 20 feet beyond their supports, bands of art-glass casement windows, and a ground-hugging horizontality that echoes the flat Midwestern landscape. The open floor plan — eliminating conventional room boundaries in favor of flowing, interconnected spaces — anticipated principles that would reshape domestic architecture for decades. The house was saved from demolition in 1957 through a public campaign, and is now managed by the Frank Lloyd Wright Trust."
+    },
+    {
+      name: "Taliesin West",
+      location: "Scottsdale, Arizona",
+      year: "1937",
+      style: "Organic / Desert Masonry",
+      status: "Active school & museum",
+      imageUrl: "https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/5/57/Taliesin_West%2C_view_of_the_southside.jpg/800px-Taliesin_West%2C_view_of_the_southside.jpg",
+      description: "Taliesin West served as Wright's winter home, studio, and architecture school from 1937 until his death in 1959, and continues today as the home of the Frank Lloyd Wright Foundation and School of Architecture. Built by Wright's apprentices using desert rubble masonry — large rocks embedded directly in concrete walls — the complex feels as though it grew organically from the Sonoran Desert floor. Canvas stretched over a wood-and-steel framework originally admitted diffused desert light before being replaced with translucent fiberglass in later renovations. Together with Taliesin in Spring Green, Wisconsin, it represents one of the most sustained experiments in communal living and learning in American architectural history."
+    },
+    {
+      name: "Unity Temple",
+      location: "Oak Park, Illinois",
+      year: "1908",
+      style: "Prairie Style / Modernist",
+      status: "Active congregation (Unitarian Universalist)",
+      imageUrl: "https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/4/41/Oak_Park_Il_Unity_Temple8.jpg/800px-Oak_Park_Il_Unity_Temple8.jpg",
+      description: "Unity Temple is widely regarded as the first truly modern building in America. After the congregation's earlier church was destroyed by lightning in 1905, Wright designed a replacement in reinforced concrete — a material then considered utilitarian — giving it monumental permanence on a budget of just $45,000. The exterior is severe and fortress-like, while the interior opens into a warm, intimate sanctuary illuminated by skylights and art-glass windows in Wright's characteristic geometric patterns. By placing the entrance to the side and forcing visitors to turn before entering the worship space, Wright created an experience of deliberate ritual and compression before release. It was designated a UNESCO World Heritage Site in 2019."
+    },
+    {
+      name: "Hollyhock House",
+      location: "Los Angeles, California",
+      year: "1921",
+      style: "Mayan Revival / Organic",
+      status: "City landmark & museum",
+      imageUrl: "https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/2/24/Aline_Barnsdall_Complex_%289736565582%29.jpg/800px-Aline_Barnsdall_Complex_%289736565582%29.jpg",
+      description: "Hollyhock House was Wright's first Los Angeles commission and his first major California work, designed for heiress and arts patron Aline Barnsdall. The name references Barnsdall's favorite flower, the hollyhock, whose abstract forms are woven throughout the building's ornamental friezes, roof parapets, and interior columns. The monumental massing, steeply sloped rooflines, and pre-Columbian decorative motifs reflect Wright's fascination with Mayan architecture, placing the house in a unique category outside his Prairie Style work. Set atop Olive Hill in the heart of Hollywood, it was intended as the centerpiece of a larger arts campus that was never fully realized. Hollyhock House became a UNESCO World Heritage Site in 2019."
+    },
+    {
+      name: "S.C. Johnson Administration Building",
+      location: "Racine, Wisconsin",
+      year: "1939",
+      style: "Streamline Moderne / Organic",
+      status: "Active company headquarters",
+      imageUrl: "https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Racine_October_2023_102_%28S._C._Johnson_and_Son_Administration_Building_and_Research_Tower%29.jpg/800px-Racine_October_2023_102_%28S._C._Johnson_and_Son_Administration_Building_and_Research_Tower%29.jpg",
+      description: "The Johnson Wax Headquarters — formally the S.C. Johnson Administration Building — is one of the most remarkable workplaces ever designed. Its defining feature is the Great Workroom: a vast open-plan office supported by tapering dendriform columns that fan out at the top like lily pads, reaching 23 feet in diameter. Wright specified the columns to hold 12 tons each; when the building department demanded a test, a single column held 60 tons before it was stopped. The curved Pyrex glass tubing that fills the spaces between columns bathes the interior in diffused natural light, making the room feel both cave-like and luminous. A Research Tower addition followed in 1950, and both buildings remain in daily use by SC Johnson."
+    },
+    {
+      name: "Price Tower",
+      location: "Bartlesville, Oklahoma",
+      year: "1956",
+      style: "Organic / International Modern",
+      status: "Arts center & hotel",
+      imageUrl: "https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Price_Tower%2C_Dewey_Avenue%2C_Bartlesville%2C_OK_-_53707616222.jpg/800px-Price_Tower%2C_Dewey_Avenue%2C_Bartlesville%2C_OK_-_53707616222.jpg",
+      description: "Price Tower is the only skyscraper Wright ever completed and, in his words, \"the tree that escaped the crowded forest.\" The 19-story mixed-use tower adapts a structural system Wright had conceived in the 1920s for a New York City project that was never built — a cantilevered concrete core from which floor slabs project like branches. Built for H.C. Price, an oil pipeline entrepreneur, the tower houses offices and duplex apartments on alternating floors, each with dramatically cantilevered balconies and copper louvers that have aged to a deep verdigris. It is the only Wright skyscraper to appear on the UNESCO World Heritage tentative list, and operates today as an arts center with a hotel and museum."
+    },
+    {
+      name: "Marin County Civic Center",
+      location: "San Rafael, California",
+      year: "1960",
+      style: "Organic / Futurist",
+      status: "Active government building",
+      imageUrl: "https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/3/39/Marin_Civic_Center.jpg/800px-Marin_Civic_Center.jpg",
+      description: "The Marin County Civic Center was Wright's largest public project and the last major commission of his career, with the Administration Building completed in 1960, a year after his death. Rather than imposing a monolithic structure on the site, Wright designed two long wings that arc between three hilltops, allowing the natural topography to determine the building's form. The characteristic blue-tiled roof and gold anodized aluminum spire are visible for miles, while round porthole windows and open arcaded walkways give the interior the character of a Roman aqueduct. The building gained additional cultural fame as a filming location in George Lucas's 1971 film THX 1138 and the 1997 film Gattaca."
+    },
+    {
+      name: "Beth Sholom Synagogue",
+      location: "Elkins Park, Pennsylvania",
+      year: "1954",
+      style: "Organic",
+      status: "Active congregation",
+      imageUrl: "https://wsrv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/8/86/Beth_Shalom_Synagogue%2C_in_suburban_Elkins_Park%2C_outside_Philadelphia%2C_Pennsylvania_LCCN2011633569.tif/lossy-page1-800px-Beth_Shalom_Synagogue%2C_in_suburban_Elkins_Park%2C_outside_Philadelphia%2C_Pennsylvania_LCCN2011633569.tif.jpg",
+      description: "Beth Sholom Synagogue emerged from a fifteen-year correspondence between Wright and Rabbi Mortimer Cohen, who envisioned a \"traveling Mount Sinai\" — a structure that would evoke the sacred mountain of the Torah in modern form. Wright responded with a tripod of steel and concrete supporting a translucent double-walled shelter of wired glass and fiberglass, which glows like a lantern from within at night. The interior is bathed in warm filtered light and seats approximately 1,000 worshippers in a space free of interior columns. Completed the year Wright turned 87, it stands as one of his most poetic late works and was designated a National Historic Landmark in 2007."
+    }
+  ];
+
+  const card       = document.getElementById('card');
+  const imgWrap    = document.getElementById('imgWrap');
+  const img        = document.getElementById('buildingImg');
+  const fallback   = document.getElementById('fallback');
+  const elName     = document.getElementById('buildingName');
+  const elLocation = document.getElementById('metaLocation');
+  const elYear     = document.getElementById('metaYear');
+  const elStyle    = document.getElementById('metaStyle');
+  const elStatus   = document.getElementById('metaStatus');
+  const elDesc     = document.getElementById('description');
+
+  let lastIndex = -1;
+
+  function pickRandom() {
+    let idx;
+    do { idx = Math.floor(Math.random() * buildings.length); } while (idx === lastIndex && buildings.length > 1);
+    lastIndex = idx;
+    return buildings[idx];
+  }
+
+  function render(building) {
+    card.style.animation = 'none';
+    card.offsetHeight; // forces reflow so the animation restarts
+    card.style.animation = '';
+
+    imgWrap.classList.remove('failed');
+    img.classList.add('loading');
+    img.alt = building.name;
+
+    img.onload = () => img.classList.remove('loading');
+    img.onerror = () => {
+      imgWrap.classList.add('failed');
+      fallback.textContent = building.name;
+    };
+
+    img.src = building.imageUrl;
+
+    elName.textContent     = building.name;
+    elLocation.textContent = building.location;
+    elYear.textContent     = building.year;
+    elStyle.textContent    = building.style;
+    elStatus.textContent   = building.status;
+    elDesc.textContent     = building.description;
+  }
+
+  document.getElementById('shuffleBtn').addEventListener('click', () => render(pickRandom()));
+
+  render(pickRandom());
+</script>
+</body>
+</html>
